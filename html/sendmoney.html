@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar Dinero - Billetera Digital</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container-send {
+            max-width: 600px;
+            margin: 30px auto;
+        }
+        .send-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        .header-icon {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .header-icon i {
+            font-size: 50px;
+            color: #2196F3;
+        }
+        h2 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+        .search-section {
+            margin-bottom: 25px;
+        }
+        .input-group .form-control {
+            border-radius: 10px 0 0 10px;
+            border: 2px solid #e0e0e0;
+            padding: 12px;
+        }
+        .input-group .btn {
+            border-radius: 0 10px 10px 0;
+            background: #2196F3;
+            border: none;
+            padding: 12px 25px;
+        }
+        .contacts-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        .contact-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .contact-item:hover {
+            background: #e3f2fd;
+            transform: translateX(5px);
+        }
+        .contact-item.selected {
+            background: #bbdefb;
+            border: 2px solid #2196F3;
+        }
+        .contact-info {
+            display: flex;
+            align-items: center;
+        }
+        .contact-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 20px;
+            margin-right: 15px;
+        }
+        .contact-details h6 {
+            margin: 0;
+            font-weight: 600;
+            color: #333;
+        }
+        .contact-details p {
+            margin: 0;
+            font-size: 14px;
+            color: #888;
+        }
+        .btn-send-contact {
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-send-contact:hover {
+            background: #1976D2;
+            transform: scale(1.05);
+        }
+        .btn-add-contact {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-weight: 600;
+            width: 100%;
+            color: white;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+        .btn-add-contact:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.4);
+        }
+        .btn-back {
+            background: transparent;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            width: 100%;
+            color: #666;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+        .btn-back:hover {
+            background: #f5f5f5;
+            border-color: #667eea;
+            color: #667eea;
+        }
+        .modal-content {
+            border-radius: 20px;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+        .modal-body .form-control {
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 12px;
+        }
+        .btn-save-contact {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            width: 100%;
+            color: white;
+        }
+        #confirmationMessage {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-send">
+        <div class="send-card">
+            <div class="header-icon">
+                <i class="fas fa-paper-plane"></i>
+            </div>
+            <h2>Enviar Dinero</h2>
+            <div class="search-section">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="searchInput" placeholder="Buscar contacto...">
+                    <button class="btn btn-primary" type="button" id="btnBuscar">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+            </div>
+            <h5 class="mb-3">Contactos frecuentes</h5>
+            <div class="contacts-list" id="contactsList"></div>
+            <button type="button" id="btnEnviarDinero" class="btn btn-add-contact" style="display: none; background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">
+                <i class="fas fa-paper-plane"></i> Enviar Dinero
+            </button>
+            <div id="confirmationMessage" class="alert alert-success" style="display: none;"></div>
+            <button type="button" class="btn btn-add-contact" data-bs-toggle="modal" data-bs-target="#addContactModal">
+                <i class="fas fa-user-plus"></i> Agregar nuevo contacto
+            </button>
+            <a href="menu.html" class="btn btn-back">
+                <i class="fas fa-arrow-left"></i> Volver al menú
+            </a>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addContactModal" tabindex="-1" aria-labelledby="addContactModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addContactModalLabel">
+                        <i class="fas fa-user-plus"></i> Agregar Nuevo Contacto
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addContactForm">
+                        <div class="mb-3">
+                            <label for="contactName" class="form-label">Nombre y Apellido</label>
+                            <input type="text" class="form-control" id="contactName" placeholder="Ej: Pedro Martínez" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactCBU" class="form-label">Número de CBU</label>
+                            <input type="text" class="form-control" id="contactCBU" placeholder="22 dígitos" maxlength="22" required>
+                            <small class="text-muted">Debe tener exactamente 22 dígitos</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactAlias" class="form-label">Alias</label>
+                            <input type="text" class="form-control" id="contactAlias" placeholder="alias.banco" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactBank" class="form-label">Nombre del Banco</label>
+                            <input type="text" class="form-control" id="contactBank" placeholder="Ej: Banco Chile" required>
+                        </div>
+                        <div id="addContactMessage" class="alert" style="display: none;"></div>
+                        <button type="submit" class="btn btn-save-contact">
+                            <i class="fas fa-save"></i> Guardar contacto
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="sendMoneyModal" tabindex="-1" aria-labelledby="sendMoneyModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sendMoneyModalLabel">
+                        <i class="fas fa-paper-plane"></i> Enviar Dinero
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Destinatario:</strong> <span id="destinatarioNombre"></span></p>
+                    <p><strong>Banco:</strong> <span id="destinatarioBanco"></span></p>
+                    <form id="sendMoneyForm">
+                        <div class="mb-3">
+                            <label for="montoEnviar" class="form-label">Monto a enviar</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="montoEnviar" placeholder="0" min="100" required>
+                            </div>
+                        </div>
+                        <div id="sendMessage" class="alert" style="display: none;"></div>
+                        <button type="submit" class="btn btn-save-contact">
+                            <i class="fas fa-check"></i> Confirmar envío
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            let contactoSeleccionado = null;
+
+            function inicializarContactos() {
+                if (!localStorage.getItem('contactos')) {
+                    const contactosIniciales = [
+                        { nombre: 'María González', cbu: '1234567890123456789012', alias: 'maria.gonzalez', banco: 'Banco Chile' },
+                        { nombre: 'Juan Silva', cbu: '2234567890123456789012', alias: 'juan.silva', banco: 'Banco Estado' },
+                        { nombre: 'Ana Rodríguez', cbu: '3234567890123456789012', alias: 'ana.rodriguez', banco: 'Banco Santander' },
+                        { nombre: 'Carlos Fernández', cbu: '4234567890123456789012', alias: 'carlos.fernandez', banco: 'Banco BCI' }
+                    ];
+                    localStorage.setItem('contactos', JSON.stringify(contactosIniciales));
+                }
+            }
+
+            function obtenerIniciales(nombre) {
+                const palabras = nombre.split(' ');
+                return palabras[0][0] + (palabras[1] ? palabras[1][0] : '');
+            }
+
+            function cargarContactos(filtro = '') {
+                const contactos = JSON.parse(localStorage.getItem('contactos') || '[]');
+                const $contactsList = $('#contactsList');
+                $contactsList.empty();
+                
+                const contactosFiltrados = filtro 
+                    ? contactos.filter(c => c.nombre.toLowerCase().includes(filtro.toLowerCase()) || c.alias.toLowerCase().includes(filtro.toLowerCase()))
+                    : contactos;
+
+                $.each(contactosFiltrados, function(index, contacto) {
+                    const html = `
+                        <div class="contact-item" data-contact='${JSON.stringify(contacto)}'>
+                            <div class="contact-info">
+                                <div class="contact-avatar">${obtenerIniciales(contacto.nombre)}</div>
+                                <div class="contact-details">
+                                    <h6>${contacto.nombre}</h6>
+                                    <p>${contacto.banco} - ${contacto.alias}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    $contactsList.append(html);
+                });
+            }
+
+            $('#btnBuscar').click(function() {
+                const filtro = $('#searchInput').val();
+                cargarContactos(filtro);
+            });
+
+            $('#searchInput').keyup(function(e) {
+                if (e.key === 'Enter') {
+                    $('#btnBuscar').click();
+                }
+            });
+
+            $(document).on('click', '.contact-item', function() {
+                $('.contact-item').removeClass('selected');
+                $(this).addClass('selected');
+                contactoSeleccionado = JSON.parse($(this).attr('data-contact'));
+                $('#btnEnviarDinero').fadeIn();
+            });
+
+            $('#btnEnviarDinero').click(function() {
+                if (contactoSeleccionado) {
+                    $('#destinatarioNombre').text(contactoSeleccionado.nombre);
+                    $('#destinatarioBanco').text(contactoSeleccionado.banco);
+                    const modal = new bootstrap.Modal($('#sendMoneyModal'));
+                    modal.show();
+                }
+            });
+
+            $(document).on('click', '.btn-send-contact', function(e) {
+                e.stopPropagation();
+                const contacto = JSON.parse($(this).closest('.contact-item').attr('data-contact'));
+                contactoSeleccionado = contacto;
+                $('#destinatarioNombre').text(contacto.nombre);
+                $('#destinatarioBanco').text(contacto.banco);
+                const modal = new bootstrap.Modal($('#sendMoneyModal'));
+                modal.show();
+            });
+
+            $('#addContactForm').submit(function(e) {
+                e.preventDefault();
+                
+                const cbu = $('#contactCBU').val();
+                if (cbu.length !== 22 || !/^\d+$/.test(cbu)) {
+                    $('#addContactMessage').removeClass('alert-success').addClass('alert alert-warning').fadeIn();
+                    $('#addContactMessage').text('El CBU debe tener exactamente 22 dígitos numéricos');
+                    return;
+                }
+                
+                const nuevoContacto = {
+                    nombre: $('#contactName').val(),
+                    cbu: cbu,
+                    alias: $('#contactAlias').val(),
+                    banco: $('#contactBank').val()
+                };
+                
+                const contactos = JSON.parse(localStorage.getItem('contactos') || '[]');
+                contactos.push(nuevoContacto);
+                localStorage.setItem('contactos', JSON.stringify(contactos));
+                
+                $('#addContactMessage').removeClass('alert-warning').addClass('alert alert-success').fadeIn();
+                $('#addContactMessage').text('Contacto agregado exitosamente');
+                
+                setTimeout(function() {
+                    const modal = bootstrap.Modal.getInstance($('#addContactModal'));
+                    modal.hide();
+                    $('#addContactForm')[0].reset();
+                    $('#addContactMessage').hide();
+                    cargarContactos();
+                }, 1500);
+            });
+
+            $('#sendMoneyForm').submit(function(e) {
+                e.preventDefault();
+                const monto = parseInt($('#montoEnviar').val());
+                const saldoActual = parseInt(localStorage.getItem('saldo') || '15450');
+
+                if (monto > saldoActual) {
+                    $('#sendMessage').removeClass('alert-success').addClass('alert alert-danger').fadeIn();
+                    $('#sendMessage').html('<i class="fas fa-times-circle"></i> Saldo insuficiente');
+                    return;
+                }
+
+                const nuevoSaldo = saldoActual - monto;
+                localStorage.setItem('saldo', nuevoSaldo.toString());
+
+                const transacciones = JSON.parse(localStorage.getItem('transacciones') || '[]');
+                const nuevaTransaccion = {
+                    tipo: 'envio',
+                    monto: monto,
+                    fecha: new Date().toLocaleString('es-CL'),
+                    descripcion: 'Envío a ' + contactoSeleccionado.nombre
+                };
+                transacciones.unshift(nuevaTransaccion);
+                localStorage.setItem('transacciones', JSON.stringify(transacciones));
+
+                $('#sendMessage').removeClass('alert-danger').addClass('alert alert-success').fadeIn();
+                $('#sendMessage').html('<i class="fas fa-check-circle"></i> ¡Envío exitoso!');
+                
+                $('#confirmationMessage').html(`
+                    <i class="fas fa-check-circle"></i> 
+                    Envío realizado exitosamente a ${contactoSeleccionado.nombre} por $${monto.toLocaleString('es-CL')}
+                `).fadeIn();
+
+                setTimeout(function() {
+                    window.location.href = 'menu.html';
+                }, 2000);
+            });
+
+            inicializarContactos();
+            cargarContactos();
+        });
+    </script>
+</body>
+</html>
