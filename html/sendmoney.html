@@ -12,10 +12,19 @@
             min-height: 100vh;
             padding: 20px;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .container-send {
             max-width: 600px;
+            width: 100%;
             margin: 30px auto;
+        }
+        @media (max-width: 768px) {
+            .container-send {
+                margin: 20px auto;
+            }
         }
         .send-card {
             background: white;
@@ -23,6 +32,12 @@
             padding: 30px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.2);
             margin-bottom: 20px;
+        }
+        @media (max-width: 480px) {
+            .send-card {
+                padding: 20px 15px;
+                border-radius: 15px;
+            }
         }
         .header-icon {
             text-align: center;
