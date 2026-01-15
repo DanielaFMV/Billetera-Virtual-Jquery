@@ -51,7 +51,7 @@ alke-wallet/
 │   ├── deposit.html         # Pantalla de depósitos
 │   ├── sendmoney.html       # Pantalla de envío de dinero
 │   └── transactions.html    # Historial de movimientos
-├── README.md                # Documentación del proyecto
+├── readme.md                # Documentación del proyecto
 └── .gitignore              # Archivos ignorados por Git
 ```
 
